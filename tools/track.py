@@ -238,8 +238,12 @@ def make_parser():
     parser.add_argument("--fast-reid-config", type=str, default="", help="FastReID config yaml")
     parser.add_argument("--fast-reid-weights", type=str, default="", help="FastReID model weights; falls back to --reid-model-path")
     parser.add_argument("--fast-reid-batch-size", type=int, default=16, help="FastReID inference batch size")
-    parser.add_argument("--dma-weights", type=str, default=None, help="DMA fusion checkpoint path")
-    parser.add_argument("--dma-device", type=str, default="cpu", help="device for DMA fusion model")
+    # DMA args
+    parser.add_argument("--dma-weights", type=str, default=None,
+                        help="Path to trained DynamicWeightNet checkpoint (.pth). "
+                             "Enables adaptive motion-appearance fusion.")
+    parser.add_argument("--dma-device", type=str, default="cuda",
+                        help="Device for DMA inference (cpu or cuda)")
     return parser
 
 
@@ -387,7 +391,7 @@ def main(exp, args, num_gpu):
 
     mot_csv_sep = r'\s*,\s*'
     gt = OrderedDict([(Path(f).parts[-3], mm.io.loadtxt(f, fmt='mot15-2D', min_confidence=1, sep=mot_csv_sep)) for f in gtfiles])
-    ts = OrderedDict([(os.path.splitext(Path(f).parts[-1])[0], mm.io.loadtxt(f, fmt='mot15-2D', min_confidence=-1, sep=mot_csv_sep)) for f in tsfiles])    
+    ts = OrderedDict([(os.path.splitext(Path(f).parts[-1])[0], mm.io.loadtxt(f, fmt='mot15-2D', min_confidence=-1, sep=mot_csv_sep)) for f in tsfiles])
     
     mh = mm.metrics.create()    
     accs, names = compare_dataframes(gt, ts)
