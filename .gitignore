@@ -143,7 +143,9 @@ checkpoints/*
 /datasets
 Bytetrack_paper
 reid_weights
-dma_weights.DS_Store
-tuned*
 dma_weights
+.DS_Store
+.claude/
+.history/
+tuned*
 weights
